@@ -1,8 +1,13 @@
--- rex-files: Cmd+E opens or closes the file tree on the left of the current tab.
+-- rex-files: the rex_files_toggle action opens or closes the file tree on the
+-- left of the current tab. Load it from init.lua with dofile, then bind a key.
 do
   local TERMINAL = "com.superlogical.terminal"
   local LABEL = "rex-files"
-  local WIDTH_FILE = "@stateHome@/rex-files/width"
+  -- This file is installed as PREFIX/share/rex-files/rex-files.lua.
+  local PREFIX = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/share/rex%-files/[^/]*$")
+  local state = os.getenv("XDG_STATE_HOME")
+  if not (state and state:sub(1, 1) == "/") then state = os.getenv("HOME") .. "/.local/state" end
+  local WIDTH_FILE = state .. "/rex-files/width"
 
   -- The tree's share of the window, as it last saved it.
   local function saved_share()
@@ -67,7 +72,7 @@ do
           options = {
             cwd = dir,
             shell = "none",
-            command = { "@rexFiles@/bin/rex-files", "--anchor", ctx.block_id, "--window", window, dir },
+            command = { PREFIX .. "/bin/rex-files", "--anchor", ctx.block_id, "--window", window, dir },
           },
         },
       }
@@ -85,5 +90,4 @@ do
       if rerr then error(rerr, 0) end
     end,
   }
-  rex.bind("cmd+e", "rex_files_toggle")
 end

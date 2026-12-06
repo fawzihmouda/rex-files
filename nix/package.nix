@@ -4,7 +4,6 @@
   micro,
   vscode-utils,
   librsvg,
-  makeWrapper,
   git,
 }:
 
@@ -40,13 +39,12 @@ buildGoModule {
       ../go.sum
       ../main.go
       ../internal
+      ../rex
+      ../micro
     ];
   };
   vendorHash = "sha256-qMrrZx5QmrwL0EuMJEjIyE++xfZdzyaCCQbcsDj03ZA=";
-  nativeBuildInputs = [
-    librsvg
-    makeWrapper
-  ];
+  nativeBuildInputs = [ librsvg ];
   nativeCheckInputs = [ git ];
   postInstall = ''
     theme=${materialIcons}/share/vscode/extensions/PKief.material-icon-theme
@@ -58,7 +56,8 @@ buildGoModule {
         "$svg" -o "$share/icons/$(basename "$svg" .svg).png"
     done
     install -Dm755 ${editor}/bin/micro $out/libexec/rex-files/editor
-    wrapProgram $out/bin/rex-files --add-flags "--micro $out/libexec/rex-files/editor"
+    cp rex/rex-files.lua $share/
+    cp -r micro $share/
   '';
 
   meta = {

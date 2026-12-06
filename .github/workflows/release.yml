@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - run: nix build
+      - run: tar -czf rex-files-aarch64-darwin.tar.gz -C result bin libexec share
+      - run: gh release create "$GITHUB_REF_NAME" rex-files-aarch64-darwin.tar.gz --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

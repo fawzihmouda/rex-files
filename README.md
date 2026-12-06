@@ -13,15 +13,53 @@ The tree shows:
 
 ![Opening the tree, opening and editing files, then closing the tree](docs/demo.gif)
 
+![Opening ip_masq_agent.tf from a Terraform module](docs/demo-ip-masq-agent.gif)
+
 ## Requirements
 
-- macOS with Rex installed in `/Applications`
-- Nix with Home Manager and flakes enabled
+- an Apple silicon Mac with Rex installed in `/Applications`
 - a Nerd Font as the Rex terminal font, for the folder arrows and the branch icon
 
-The package builds its own copy of micro, so micro does not need to be installed.
+The release bundles its own copy of micro, so micro does not need to be installed.
 
-## Install with Home Manager
+## Install
+
+Rex has no plugin manager. Like other Rex extensions, rex-files installs into its own folder under `~/.config/rex` and loads from `init.lua`.
+
+Run the installer:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fawzihmouda/rex-files/main/install.sh | sh
+```
+
+The installer:
+
+1. downloads the latest release into `~/.config/rex/rex-files`
+2. copies the micro plugin and the two micro colour schemes into `~/.config/micro`
+3. adds these lines to `~/.config/rex/init.lua`, after a backup to `init.lua.bak-rex-files`:
+
+   ```lua
+   dofile("/Users/me/.config/rex/rex-files/share/rex-files/rex-files.lua")
+   rex.bind("cmd+e", "rex_files_toggle")
+   ```
+
+4. checks the config with `rex config check` and reloads it
+
+Run the installer again to update. To bind a different key, set `REX_FILES_KEY` on the first install, or change the `rex.bind` line in `init.lua`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fawzihmouda/rex-files/main/install.sh | REX_FILES_KEY=cmd+shift+e sh
+```
+
+The micro plugin does nothing when micro runs outside rex-files.
+
+### Uninstall
+
+1. Delete the two rex-files lines from `~/.config/rex/init.lua`.
+2. Delete `~/.config/rex/rex-files`, `~/.config/micro/plug/rexfiles` and `~/.config/micro/colorschemes/rex-*.micro`.
+3. Run `rex config reload`.
+
+### Install with Home Manager
 
 1. Add the flake to the inputs of the Home Manager flake:
 
@@ -51,9 +89,9 @@ The package builds its own copy of micro, so micro does not need to be installed
    rex config reload
    ```
 
-The module adds the tree's action to `~/.config/rex/init.lua` through `xdg.configFile."rex/init.lua".text`. If `init.lua` already exists outside Home Manager, move its contents into that option first, or Home Manager refuses to replace the file.
+To bind a different key, set `programs.rex-files.key`, for example to `"cmd+shift+e"`.
 
-The module also installs a micro plugin and two micro colour schemes in `~/.config/micro`. The plugin does nothing when micro runs outside rex-files.
+The module adds the same two lines to `~/.config/rex/init.lua` through `xdg.configFile."rex/init.lua".text`. If `init.lua` already exists outside Home Manager, move its contents into that option first, or Home Manager refuses to replace the file.
 
 ## Use the tree
 
@@ -74,13 +112,6 @@ Click a file to open it in micro. Micro opens above the shell on first use. Doub
 
 The tree remembers the open folders of each project and one width for all projects. Drag the border between the tree and the shell to change the width.
 
-To use a different key, rebind the `rex_files_toggle` action after the module's code in `init.lua`:
-
-```lua
-rex.unbind("cmd+e")
-rex.bind("cmd+shift+e", "rex_files_toggle")
-```
-
 ## Configure the tree
 
 The tree reads `~/.config/rex-files/config.json`. Every field is optional.
@@ -97,6 +128,8 @@ The tree reads `~/.config/rex-files/config.json`. Every field is optional.
 ```sh
 nix build github:fawzihmouda/rex-files
 ```
+
+Pushing a `v*` tag builds the release archive on GitHub Actions and attaches it to a GitHub release.
 
 Run the Go tests from a clone:
 

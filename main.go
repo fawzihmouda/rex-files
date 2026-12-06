@@ -34,8 +34,9 @@ func run() error {
 	anchor := flag.String("anchor", "", "Rex block to split for the editor")
 	window := flag.String("window", "", "Rex window ID, to share one editor per window")
 	rex := flag.String("rex", _rexApp, "rex CLI")
-	micro := flag.String("micro", "micro", "micro editor")
-	share := flag.String("share", defaultShare(), "folder with material-icons.json and icons/")
+	exe := executable()
+	micro := flag.String("micro", defaultMicro(exe), "micro editor")
+	share := flag.String("share", filepath.Join(prefix(exe), "share", "rex-files"), "folder with material-icons.json and icons/")
 	flag.Parse()
 
 	dir := flag.Arg(0)
@@ -113,11 +114,29 @@ func projectRoot(dir string) (string, error) {
 	return filepath.EvalSymlinks(abs)
 }
 
-// defaultShare is share/rex-files beside the installed binary.
-func defaultShare() string {
+// executable is the running binary with symlinks resolved, or "" if unknown.
+func executable() string {
 	exe, err := os.Executable()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(filepath.Dir(filepath.Dir(exe)), "share", "rex-files")
+	if real, err := filepath.EvalSymlinks(exe); err == nil {
+		return real
+	}
+	return exe
+}
+
+// prefix is the install folder that holds the binary's bin folder.
+func prefix(exe string) string {
+	return filepath.Dir(filepath.Dir(exe))
+}
+
+// defaultMicro is the patched micro installed beside the binary, or micro
+// from PATH.
+func defaultMicro(exe string) string {
+	editor := filepath.Join(prefix(exe), "libexec", "rex-files", "editor")
+	if _, err := os.Stat(editor); err == nil {
+		return editor
+	}
+	return "micro"
 }
