@@ -34,8 +34,8 @@ curl -fsSL https://raw.githubusercontent.com/fawzihmouda/rex-files/main/install.
 
 The installer:
 
-1. downloads the latest release into `~/.config/rex/rex-files`
-2. copies the micro plugin and the two micro colour schemes into `~/.config/micro`
+1. downloads the latest release and checks it against the release's SHA-256 checksum
+2. unpacks it into `~/.config/rex/rex-files`
 3. adds these lines to `~/.config/rex/init.lua`, after a backup to `init.lua.bak-rex-files`:
 
    ```lua
@@ -43,7 +43,9 @@ The installer:
    rex.bind("cmd+e", "rex_files_toggle")
    ```
 
-4. checks the config with `rex config check` and reloads it
+4. checks the config with `rex config check`. If the check fails, the installer puts back the previous `init.lua` and the previous install, then stops.
+5. copies the micro plugin and the two micro colour schemes into `~/.config/micro`
+6. reloads the Rex config
 
 Run the installer again to update. To bind a different key, set `REX_FILES_KEY` on the first install, or change the `rex.bind` line in `init.lua`:
 

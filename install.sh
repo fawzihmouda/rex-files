@@ -34,27 +34,36 @@ if [ -L "$init" ]; then
 	esac
 fi
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+archive=$work/rex-files.tar.gz
 echo "Downloading $url"
-curl -fsSL "$url" | tar -xz -C "$tmp"
-chmod -R u+w "$tmp"
-[ -x "$tmp/bin/rex-files" ] || fail "the download has no bin/rex-files"
+curl -fsSL -o "$archive" "$url"
+curl -fsSL -o "$archive.sha256" "$url.sha256"
+want=$(awk '{ print $1 }' "$archive.sha256")
+got=$(shasum -a 256 "$archive" | awk '{ print $1 }')
+[ -n "$want" ] && [ "$want" = "$got" ] || fail "the download doesn't match its SHA-256 checksum"
+
+mkdir "$work/new"
+tar -xzf "$archive" -C "$work/new"
+chmod -R u+w "$work/new"
+[ -x "$work/new/bin/rex-files" ] || fail "the download has no bin/rex-files"
 
 mkdir -p "$config/rex"
-rm -rf "$dir"
-mv "$tmp" "$dir"
-trap - EXIT
+if [ -e "$dir" ]; then mv "$dir" "$work/old"; fi
+mv "$work/new" "$dir"
+if [ -f "$init" ]; then cp "$init" "$work/init.lua"; fi
 
-mkdir -p "$micro/plug" "$micro/colorschemes"
-rm -rf "$micro/plug/rexfiles"
-cp -R "$dir/share/rex-files/micro/rexfiles" "$micro/plug/"
-cp "$dir/share/rex-files/micro/colorschemes/"*.micro "$micro/colorschemes/"
+rollback() {
+	rm -rf "$dir"
+	if [ -e "$work/old" ]; then mv "$work/old" "$dir"; fi
+	if [ -f "$work/init.lua" ]; then cp "$work/init.lua" "$init"; else rm -f "$init"; fi
+}
 
 if [ -f "$init" ] && grep -q 'rex-files\.lua' "$init"; then
 	echo "$init already loads rex-files"
 else
-	[ -f "$init" ] && cp "$init" "$init.bak-rex-files"
+	if [ -f "$init" ]; then cp "$init" "$init.bak-rex-files"; fi
 	cat >>"$init" <<EOF
 
 -- rex-files: the file tree
@@ -64,6 +73,16 @@ EOF
 	echo "Added rex-files to $init"
 fi
 
-REX_CONFIG=$init "$rex" config check >/dev/null || fail "$init has errors. The backup is $init.bak-rex-files"
+if ! REX_CONFIG=$init "$rex" config check >"$work/check" 2>&1; then
+	rollback
+	cat "$work/check" >&2
+	fail "Rex reported errors in $init, so the install was undone"
+fi
+
+mkdir -p "$micro/plug" "$micro/colorschemes"
+rm -rf "$micro/plug/rexfiles"
+cp -R "$dir/share/rex-files/micro/rexfiles" "$micro/plug/"
+cp "$dir/share/rex-files/micro/colorschemes/"*.micro "$micro/colorschemes/"
+
 "$rex" config reload >/dev/null 2>&1 || echo "Run 'rex config reload' or restart Rex to load rex-files"
 echo "Done. Press $key in a Rex tab to open the tree"
