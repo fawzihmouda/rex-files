@@ -1,0 +1,26 @@
+{
+  "iconDefinitions": {
+    "file": {"iconPath": "./../icons/file.svg"},
+    "folder": {"iconPath": "./../icons/folder.svg"},
+    "folder-open": {"iconPath": "./../icons/folder-open.svg"},
+    "terraform": {"iconPath": "./../icons/terraform.svg"},
+    "hcl": {"iconPath": "./../icons/hcl.svg"},
+    "hcl_light": {"iconPath": "./../icons/hcl_light.svg"},
+    "tftest": {"iconPath": "./../icons/tftest.svg"},
+    "readme": {"iconPath": "./../icons/readme.svg"},
+    "go": {"iconPath": "./../icons/go.svg"},
+    "docker": {"iconPath": "./../icons/docker.svg"},
+    "folder-test": {"iconPath": "./../icons/folder-test.svg"},
+    "folder-test-open": {"iconPath": "./../icons/folder-test-open.svg"},
+    "folder-docs.clone": {"iconPath": "./../icons/folder-docs.clone.svg"}
+  },
+  "file": "file",
+  "folder": "folder",
+  "folderExpanded": "folder-open",
+  "fileExtensions": {"tf": "terraform", "hcl": "hcl", "tftest.hcl": "tftest"},
+  "fileNames": {"readme.md": "readme"},
+  "languageIds": {"go": "go", "dockerfile": "docker"},
+  "folderNames": {"tests": "folder-test", "docs": "folder-docs.clone"},
+  "folderNamesExpanded": {"tests": "folder-test-open"},
+  "light": {"fileExtensions": {"hcl": "hcl_light"}}
+}
